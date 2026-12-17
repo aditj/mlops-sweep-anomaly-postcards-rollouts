@@ -5,9 +5,9 @@ const hash=location.hash.slice(1);if(!hash)return
 const msg=document.querySelector('p');msg.textContent='Opening three recorded runs…'
 try{
  const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(hash.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
- const read=async name=>{const r=await fetch('assets/'+name+'-neon.bin');if(!r.ok)throw Error();const bytes=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12))}
+ const read=async name=>{const r=await fetch('assets/'+name+'-player.bin');if(!r.ok)throw Error();const bytes=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12))}
  const html=await new Response(new Blob([await read('review')]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
- document.open();document.write(html.replace('<!--online-->','<button id="download">Download ZIP ↓</button>'));document.close()
+ document.open();window.loadFilm=i=>read("film"+i);document.write(html.replace('<!--online-->','<button id="download">Download ZIP ↓</button>'));document.close()
  const btn=document.getElementById('download');btn.onclick=async()=>{btn.disabled=true;try{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await read('bundle')],{type:'application/zip'}));a.download='Core-Automation-Samples.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}catch{btn.textContent='Retry download'}finally{btn.disabled=false}}
 }catch{msg.textContent='Unable to open this review. Check the full invitation link and reload.'}
 })()
